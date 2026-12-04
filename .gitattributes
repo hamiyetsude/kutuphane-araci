@@ -1,0 +1,5 @@
+# Satır sonlarını depoda tek tip (LF) tut; Windows/Linux farkı diff'leri kirletmesin
+* text=auto
+*.py text eol=lf
+*.csv text eol=lf
+*.md text eol=lf
