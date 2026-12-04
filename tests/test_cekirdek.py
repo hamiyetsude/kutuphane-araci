@@ -27,6 +27,7 @@ ALIS = date(2026, 11, 1)
     ],
 )
 def test_gecikme_gunu(bugun: date, beklenen: int) -> None:
+    """14 gün sınırında ve sonrasında gecikme günü doğru hesaplanır."""
     assert gecikme_gunu(ALIS, bugun) == beklenen
 
 
@@ -35,6 +36,7 @@ def test_gecikme_gunu(bugun: date, beklenen: int) -> None:
     [(0, Decimal("0.00")), (1, Decimal("2.50")), (19, Decimal("47.50")), (3, Decimal("7.50"))],
 )
 def test_ceza_hesapla(gecikme: int, beklenen: Decimal) -> None:
+    """Ceza Decimal türünde ve her zaman 2 ondalık basamaklıdır."""
     sonuc = ceza_hesapla(gecikme)
     assert sonuc == beklenen
     assert isinstance(sonuc, Decimal)
@@ -42,16 +44,19 @@ def test_ceza_hesapla(gecikme: int, beklenen: Decimal) -> None:
 
 
 def test_gecikme_bugun_alistan_once_ise_hata() -> None:
+    """Bugün, alış tarihinden önceyse ValueError fırlatılır."""
     with pytest.raises(ValueError):
         gecikme_gunu(date(2026, 11, 10), date(2026, 11, 1))
 
 
 def test_negatif_gecikmeye_ceza_hata() -> None:
+    """Negatif gecikme günü için ceza hesaplanmaz, ValueError fırlatılır."""
     with pytest.raises(ValueError, match="negatif"):
         ceza_hesapla(-1)
 
 
 def test_gecikenler_iade_edilenleri_almaz_ve_sirali() -> None:
+    """Gecikenler listesi iade edilenleri içermez ve en çok gecikenden başlar."""
     bugun = date(2026, 12, 4)
     oduncler = [
         Odunc("U01", "K01", date(2026, 11, 1)),                       # 19 gün
@@ -64,6 +69,7 @@ def test_gecikenler_iade_edilenleri_almaz_ve_sirali() -> None:
 
 
 def test_uye_toplam_ceza_iade_edilen_gecikmeyi_de_sayar() -> None:
+    """Geç iade edilen kitabın cezası da üyenin toplamına eklenir."""
     bugun = date(2026, 12, 4)
     oduncler = [
         Odunc("U01", "K01", date(2026, 11, 1)),                     # 47.50
@@ -78,6 +84,7 @@ def test_uye_toplam_ceza_iade_edilen_gecikmeyi_de_sayar() -> None:
     [("suç", ["K01"]), ("SABAHATTİN", ["K02"]), ("ince", ["K03"]), ("yok-boyle-kitap", [])],
 )
 def test_kitap_ara(aranan: str, beklenen_idler: list[str]) -> None:
+    """Arama ad ve yazarda, büyük/küçük harfe ve Türkçe harflere duyarsız çalışır."""
     kitaplar = [
         Kitap("K01", "Suç ve Ceza", "Fyodor Dostoyevski"),
         Kitap("K02", "Kürk Mantolu Madonna", "Sabahattin Ali"),
@@ -87,5 +94,6 @@ def test_kitap_ara(aranan: str, beklenen_idler: list[str]) -> None:
 
 
 def test_bos_arama_hata() -> None:
+    """Boş ya da sadece boşluktan oluşan arama metni ValueError verir."""
     with pytest.raises(ValueError):
         kitap_ara([], "   ")
